@@ -53,3 +53,85 @@ jobs:
           custom-allsigned-prcomment: All contributors have signed the AnyShake CLA. Thank you!
           signed-commit-message: "chore: $contributorName signed the CLA in $owner/$repo"
           create-file-commit-message: "chore: create CLA signatures file"
+
+  cla-issue:
+    name: CLA (issue)
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'issue_comment' &&
+      !github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'cla') &&
+      contains(github.event.comment.body, 'I have read the CLA Document and I hereby sign the CLA')
+    permissions:
+      issues: write
+    steps:
+      - name: Record CLA signature
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SIGNATURES_TOKEN: ${{ secrets.CLA_SIGNATURES_TOKEN }}
+        with:
+          script: |
+            const owner = 'anyshake';
+            const repo = 'legal';
+            const branch = 'master';
+            const path = 'cla-signatures/v1.0/signatures.json';
+            const pattern = /^.*i \s*have \s*read \s*the \s*cla \s*document \s*and \s*i \s*hereby \s*sign \s*the \s*cla.*$/;
+
+            const { comment, issue, repository } = context.payload;
+            if (!pattern.test(comment.body.trim().toLowerCase())) {
+              core.info('Comment does not contain the signing sentence on a single line.');
+              return;
+            }
+            if (comment.user.type !== 'User') {
+              core.info(`Ignoring comment from ${comment.user.type} account.`);
+              return;
+            }
+
+            const remote = getOctokit(process.env.SIGNATURES_TOKEN);
+            const entry = {
+              name: comment.user.login,
+              id: comment.user.id,
+              comment_id: comment.id,
+              created_at: comment.created_at,
+              repoId: repository.id,
+              pullRequestNo: issue.number,
+            };
+
+            let message;
+            for (let attempt = 1; ; attempt++) {
+              const { data: file } = await remote.rest.repos.getContent({ owner, repo, path, ref: branch });
+              const signatures = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
+              if (signatures.signedContributors.some((s) => s.id === entry.id)) {
+                message = `@${entry.name}, you have already signed the AnyShake CLA. No further action is needed.`;
+                break;
+              }
+              signatures.signedContributors.push(entry);
+              try {
+                const { data: result } = await remote.rest.repos.createOrUpdateFileContents({
+                  owner,
+                  repo,
+                  path,
+                  branch,
+                  sha: file.sha,
+                  message: `chore: ${entry.name} signed the CLA in ${repository.full_name}#${issue.number}`,
+                  content: Buffer.from(JSON.stringify(signatures, null, 2)).toString('base64'),
+                });
+                const url = result.commit.html_url;
+                message = `Thank you, @${entry.name}! Your signature has been recorded in [anyshake/legal](${url}).`;
+                break;
+              } catch (error) {
+                if (attempt >= 3 || ![409, 422].includes(error.status)) throw error;
+                core.info(`Signatures file changed during update, retrying (${attempt})...`);
+              }
+            }
+
+            await github.rest.reactions.createForIssueComment({
+              ...context.repo,
+              comment_id: comment.id,
+              content: '+1',
+            });
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: issue.number,
+              body: message,
+            });
