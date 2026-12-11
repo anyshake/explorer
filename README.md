@@ -100,15 +100,19 @@ Prebuilt firmware, bootloader and dfu-tool are on the [**Releases**](https://git
 
 This project is maintained by **SensePlex Limited**, a UK-based company dedicated to developing open-source hardware and software.
 
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Contributors sign the [AnyShake Contributor License Agreement](https://github.com/anyshake/legal/blob/master/CLA.md) once; a bot asks you to when you open your first pull request.
+
 ## License
 
 This project is dual-licensed:
 
 1. **Open Source License (AGPLv3):**  
-   You may use, modify, and redistribute this project under the terms of the GNU Affero General Public License version 3.0. This license requires that any derivative works also be released under the same license.
+   You may use, modify, and redistribute this project, including for commercial purposes, under the terms of the GNU Affero General Public License version 3.0. If you distribute a work based on this project, or let users interact with a modified version over a network, you must make its source code available under the same license.
 
 2. **Commercial License:**  
-   If you intend to use this project in closed-source, commercial, or proprietary applications, please contact us at [anyshake@senseplex.net](mailto:anyshake@senseplex.net) to obtain a commercial license.
+   If you want to use this project in a closed-source or proprietary product without the AGPLv3 obligations, please contact us at [anyshake@senseplex.net](mailto:anyshake@senseplex.net) to obtain a commercial license. See [COMMERCIAL_LICENSE.txt](COMMERCIAL_LICENSE.txt) for details.
 
 ---
 

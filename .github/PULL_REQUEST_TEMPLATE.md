@@ -12,6 +12,7 @@ Before submitting your PR, please indicate which issues (in any of the repos) ar
 - [ ] DO make sure that AnyShake Explorer firmware can be successfully built. See [firmware](https://github.com/anyshake/explorer/blob/master/firmware/README.md).
 - [ ] DO make sure that related issues are opened in other repositories. I.e., the AnyShake Observer, sync word need to be updated
 - [ ] AVOID breaking the continuous integration build.
+- [ ] DO sign the [Contributor License Agreement](https://github.com/anyshake/legal/blob/master/CLA.md) when the CLA bot asks you to. You only need to sign once. See [CONTRIBUTING.md](https://github.com/anyshake/explorer/blob/master/CONTRIBUTING.md#contributor-license-agreement).
 
 ### Further comments
 
