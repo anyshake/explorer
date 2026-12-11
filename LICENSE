@@ -17,9 +17,9 @@ Dual Licensing Notice
 This software and its associated hardware designs are dual-licensed under the following terms:
 
 1. Open Source License (AGPLv3)
-   You are free to use, modify, and redistribute this project under the terms of the GNU AGPLv3. This includes network use, but any derivative works must also be licensed under AGPLv3.
+   You are free to use, modify, and redistribute this project under the terms of the GNU AGPLv3, including for commercial purposes. If you distribute a work based on this project, or let users interact with a modified version over a network, you must make its source code available under the AGPLv3.
 
 2. Commercial License
-   If you prefer not to comply with the terms of the AGPLv3—for example, if you intend to use this software or hardware in proprietary or commercial products—you must obtain a separate commercial license.
+   If you prefer not to comply with the terms of the AGPLv3—for example, if you intend to distribute this software in a proprietary product without releasing its source code—you may obtain a separate commercial license instead. See COMMERCIAL_LICENSE.txt for details.
 
 For commercial licensing inquiries, please contact: anyshake@senseplex.net
