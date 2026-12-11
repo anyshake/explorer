@@ -1,0 +1,51 @@
+name: CLA
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: cla-signatures
+  cancel-in-progress: false
+
+jobs:
+  cla:
+    name: CLA
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event.issue.pull_request &&
+        (github.event.comment.body == 'recheck' ||
+          contains(github.event.comment.body, 'I have read the CLA Document and I hereby sign the CLA')))
+    steps:
+      - name: Check CLA signatures
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PERSONAL_ACCESS_TOKEN: ${{ secrets.CLA_SIGNATURES_TOKEN }}
+        with:
+          path-to-document: https://github.com/anyshake/legal/blob/master/CLA.md
+          remote-organization-name: anyshake
+          remote-repository-name: legal
+          branch: master
+          path-to-signatures: cla-signatures/v1.0/signatures.json
+          allowlist: bclswl0827,dependabot[bot],github-actions[bot]
+          custom-notsigned-prcomment: >-
+            Thank you for your contribution! Before we can merge it, every commit
+            author needs to sign the [AnyShake Contributor License Agreement](https://github.com/anyshake/legal/blob/master/CLA.md).
+            You keep the copyright in your contribution; the CLA lets SensePlex
+            distribute it under both the AGPLv3 and commercial licences. See
+            [CONTRIBUTING.md](https://github.com/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}/CONTRIBUTING.md#contributor-license-agreement)
+            for details. To sign, post the sentence below on this pull request as a
+            new comment on its own, with nothing else in the comment.
+          custom-allsigned-prcomment: All contributors have signed the AnyShake CLA. Thank you!
+          signed-commit-message: "chore: $contributorName signed the CLA in $owner/$repo"
+          create-file-commit-message: "chore: create CLA signatures file"
