@@ -1,4 +1,4 @@
-name: CLA
+name: Check CLA signatures
 
 on:
   issue_comment:
